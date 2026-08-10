@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMMS-R Exam Mastery | Kate's Certified Marketing Prep</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="top-nav">
+        <div class="nav-container">
+            <div class="brand-wrapper" onclick="switchTab('dashboard')">
+                <span class="brand-badge">CMMS®</span>
+                <div>
+                    <div class="brand-title">CMMS-R Exam Prep <span style="font-size: 0.9rem;">✨</span></div>
+                    <div class="brand-subtitle">CPACE Philippines 2026 Review Edition</div>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <div class="kate-streak-chip" title="Daily study streak">
+                    <span>🔥</span>
+                    <span>Streak: <span id="kate-streak-val">1</span>d</span>
+                </div>
+                <button class="btn-icon" id="btn-toggle-sound" title="Toggle Sound">🔔</button>
+                <button class="btn-icon" id="btn-toggle-theme" title="Toggle Dark/Light Mode">🌓</button>
+                <button class="btn-icon" id="btn-export-data" title="Backup / Export Progress">💾</button>
+                <label class="btn-icon" style="cursor: pointer;" title="Import Progress">
+                    📂
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json">
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kate Encouragement Banner -->
+    <section class="kate-banner">
+        <div class="kate-banner-container">
+            <div class="kate-banner-left">
+                <div class="kate-avatar">👩‍💼</div>
+                <div>
+                    <div class="kate-greeting">Let's Get Certified, Kate! 🎓</div>
+                    <div class="kate-quote">"Mastering marketing strategies one randomized question at a time."</div>
+                </div>
+            </div>
+            <div class="kate-readiness-badge">
+                <div class="kate-readiness-val" id="kate-readiness-percent">88%</div>
+                <div class="kate-readiness-lbl">Certification Readiness</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+        <!-- Navigation Tabs -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="dashboard">🏠 Dashboard</button>
+            <button class="tab-btn" data-tab="mock">⏱️ Mock Simulation</button>
+            <button class="tab-btn" data-tab="topics">📂 Topic Drills</button>
+            <button class="tab-btn" data-tab="flashcards">🗂️ Flashcards</button>
+            <button class="tab-btn" data-tab="handbook">📖 Study Cheatsheet</button>
+            <button class="tab-btn" data-tab="analytics">📊 Analytics & History</button>
+        </nav>
+
+        <!-- TAB: Dashboard -->
+        <div class="tab-content-pane animate-fade" id="tab-dashboard">
+            <!-- Quick Stats -->
+            <div class="stats-strip">
+                <div class="stat-box">
+                    <div class="stat-icon-wrap">📝</div>
+                    <div>
+                        <div class="stat-value" id="stat-total-exams">0</div>
+                        <div class="stat-label">Exams Taken</div>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon-wrap">🎯</div>
+                    <div>
+                        <div class="stat-value" id="stat-avg-score">0%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                </div>
+                <div class="stat-box" onclick="startQuiz('missed')" style="cursor: pointer;">
+                    <div class="stat-icon-wrap" style="color: var(--danger); background: var(--danger-bg);">❌</div>
+                    <div>
+                        <div class="stat-value" id="stat-missed-count">0</div>
+                        <div class="stat-label">Missed Questions Vault</div>
+                    </div>
+                </div>
+                <div class="stat-box" onclick="startQuiz('bookmarks')" style="cursor: pointer;">
+                    <div class="stat-icon-wrap" style="color: var(--accent); background: var(--accent-light);">⭐</div>
+                    <div>
+                        <div class="stat-value" id="stat-bookmark-count">0</div>
+                        <div class="stat-label">Bookmarked Questions</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primary Exam Launchers -->
+            <div class="dashboard-grid">
+                <!-- Daily Challenge -->
+                <div class="action-card featured" onclick="startQuiz('daily')">
+                    <span class="card-tag">Daily Practice</span>
+                    <div class="card-icon">📅</div>
+                    <div class="card-title">Daily Randomized Challenge</div>
+                    <div class="card-desc">25 newly shuffled questions generated today. Instant explanations after every pick to build exam momentum!</div>
+                    <div class="card-footer">
+                        <span>Start Today's Quiz (25 Qs)</span>
+                        <span>➔</span>
+                    </div>
+                </div>
+
+                <!-- Full Mock Exam -->
+                <div class="action-card" onclick="startQuiz('mock', 50)">
+                    <span class="card-tag" style="background: #0284c7;">Official Sim</span>
+                    <div class="card-icon">⏱️</div>
+                    <div class="card-title">Full Mock Exam (50 Qs)</div>
+                    <div class="card-desc">Timed certification simulation. Question palette, flag for review, and complete score breakdown at the end.</div>
+                    <div class="card-footer">
+                        <span>Launch Simulator (60 Mins)</span>
+                        <span>➔</span>
+                    </div>
+                </div>
+
+                <!-- Speed Run 10 -->
+                <div class="action-card" onclick="startQuiz('quick10')">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">Quick 10 Sprint</div>
+                    <div class="card-desc">Quick 10-question randomized sprint. Perfect for a fast 5-minute study session between breaks!</div>
+                    <div class="card-footer">
+                        <span>Start 10 Qs Sprint</span>
+                        <span>➔</span>
+                    </div>
+                </div>
+
+                <!-- Missed Questions -->
+                <div class="action-card" onclick="startQuiz('missed')">
+                    <div class="card-icon">🎯</div>
+                    <div class="card-title">Weakness Radar Drill</div>
+                    <div class="card-desc">Practice ONLY the questions you've previously gotten wrong until you achieve 100% mastery.</div>
+                    <div class="card-footer">
+                        <span>Review Missed Qs</span>
+                        <span>➔</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic Quick Jump -->
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin: 2rem 0 1rem;">Explore by Marketing Knowledge Domain</h2>
+            <div class="dashboard-grid" id="category-picker-grid"></div>
+        </div>
+
+        <!-- TAB: Mock Sim Options -->
+        <div class="tab-content-pane animate-fade" id="tab-mock" style="display: none;">
+            <div style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">
+                <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem;">CMMS-R Exam Simulators</h2>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Select an exam length. All questions and multiple-choice options are dynamically randomized on every attempt.</p>
+            </div>
+            <div class="dashboard-grid">
+                <div class="action-card" onclick="startQuiz('mock', 25)">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">Mini Mock (25 Questions)</div>
+                    <div class="card-desc">30 minutes limit. Ideal for mid-day check-ins.</div>
+                    <div class="card-footer"><span>Launch 25 Qs</span><span>➔</span></div>
+                </div>
+                <div class="action-card featured" onclick="startQuiz('mock', 50)">
+                    <span class="card-tag">Recommended</span>
+                    <div class="card-icon">🎓</div>
+                    <div class="card-title">Standard Mock (50 Questions)</div>
+                    <div class="card-desc">60 minutes limit. Balanced coverage across all 12+ handbook modules.</div>
+                    <div class="card-footer"><span>Launch 50 Qs</span><span>➔</span></div>
+                </div>
+                <div class="action-card" onclick="startQuiz('mock', 75)">
+                    <div class="card-icon">🏆</div>
+                    <div class="card-title">Comprehensive Mock (75 Questions)</div>
+                    <div class="card-desc">90 minutes limit. Deep assessment testing all case scenarios.</div>
+                    <div class="card-footer"><span>Launch 75 Qs</span><span>➔</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Topics Drill -->
+        <div class="tab-content-pane animate-fade" id="tab-topics" style="display: none;">
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.25rem;">Domain-Specific Practice</h2>
+            <div class="dashboard-grid" id="topics-drill-grid"></div>
+        </div>
+
+        <!-- TAB: Flashcards -->
+        <div class="tab-content-pane animate-fade" id="tab-flashcards" style="display: none;">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 800;">Key Terms & Concept Flashcards</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Click the card to flip and reveal the definition & explanation.</p>
+                <div id="flashcard-count-text" style="font-weight: 700; color: var(--primary); margin-top: 0.5rem;"></div>
+            </div>
+
+            <div class="flashcard-wrapper">
+                <div class="flashcard" id="active-flashcard" onclick="flipActiveCard()">
+                    <div class="flashcard-face">
+                        <div class="flashcard-tag">CMMS Key Term</div>
+                        <div class="flashcard-text" id="flashcard-q">Term</div>
+                        <div class="flashcard-hint">👆 Click to Flip</div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <div class="flashcard-tag">Concept Summary</div>
+                        <div class="flashcard-text" id="flashcard-a">Definition</div>
+                        <div class="flashcard-hint">👆 Click to Flip Back</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="btn btn-outline" onclick="prevFlashcard()">⬅️ Previous</button>
+                    <button class="btn btn-outline" onclick="flipActiveCard()">🔄 Flip</button>
+                    <button class="btn" onclick="nextFlashcard()">Next ➡️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Study Cheatsheet -->
+        <div class="tab-content-pane animate-fade" id="tab-handbook" style="display: none;">
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem;">Core Marketing Frameworks & Formulas</h2>
+            <div id="handbook-frameworks-list"></div>
+
+            <h3 style="font-size: 1.3rem; font-weight: 800; margin: 2rem 0 1rem;">Key Formulas & Calculations</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;" id="handbook-formulas-list"></div>
+        </div>
+
+        <!-- TAB: Analytics -->
+        <div class="tab-content-pane animate-fade" id="tab-analytics" style="display: none;">
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">Kate's Exam Performance & History</h2>
+            <div class="stats-strip">
+                <div class="stat-box">
+                    <div class="stat-icon-wrap">📊</div>
+                    <div>
+                        <div class="stat-value" id="analytics-total-tests">0</div>
+                        <div class="stat-label">Total Tests Completed</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin: 1.5rem 0 0.75rem;">Recent Exam Attempts</h3>
+            <div id="analytics-recent-history"></div>
+        </div>
+
+        <!-- ACTIVE QUIZ SCREEN (Hidden by default) -->
+        <div id="quiz-active-screen" class="quiz-wrapper animate-fade" style="display: none;">
+            <!-- Quiz Top Header -->
+            <div class="quiz-header">
+                <div class="quiz-progress-info">
+                    <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="if(confirm('Exit quiz and return to dashboard?')) switchTab('dashboard')">✕ Exit</button>
+                    <span id="quiz-q-indicator" style="font-weight: 700; font-size: 0.95rem;">Question 1 of 25</span>
+                </div>
+                <div class="quiz-timer" id="quiz-timer-display">
+                    <span>⏳</span>
+                    <span id="quiz-timer-text">00:00</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+            </div>
+
+            <!-- Quiz Body -->
+            <div class="quiz-body">
+                <div class="question-meta">
+                    <span class="question-domain" id="quiz-category-tag">Principles of Marketing</span>
+                    <div class="question-actions-top">
+                        <button class="btn btn-outline" id="btn-bookmark-q" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="toggleBookmarkCurrent()">☆ Bookmark</button>
+                        <button class="btn btn-outline" id="btn-flag-q" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="toggleFlagCurrent()">🏳️ Flag</button>
+                    </div>
+                </div>
+
+                <div class="question-text" id="quiz-question-text">Question content goes here...</div>
+
+                <!-- Multiple Choices -->
+                <div class="options-container" id="quiz-options-container"></div>
+
+                <!-- Explanation Box -->
+                <div class="explanation-card" id="quiz-explanation-box" style="display: none;"></div>
+
+                <!-- Footer Navigation -->
+                <div class="quiz-footer">
+                    <button class="btn btn-outline" id="btn-prev-q" onclick="prevQuestion()">⬅️ Previous</button>
+                    <button class="btn" id="btn-next-q" onclick="nextQuestion()">Next ➔</button>
+                </div>
+
+                <!-- Question Palette -->
+                <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.5rem;">Question Navigator</div>
+                    <div class="palette-grid" id="quiz-palette-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN (Hidden by default) -->
+        <div id="quiz-results-screen" class="results-card animate-fade" style="display: none;">
+            <div class="results-badge-wrap" id="results-icon">🏆</div>
+            <h2 class="results-title" id="results-heading">Exam Complete!</h2>
+            <div class="results-score-display">
+                <span class="results-score-num" id="results-score-val">92</span>
+                <span class="results-score-total">%</span>
+            </div>
+            <div id="results-correct-tally" style="font-weight: 600; color: var(--text-muted); margin-bottom: 1rem;">46 of 50 Questions Correct</div>
+            <div class="results-verdict pass" id="results-verdict-badge">PASSED (Standard: 75%)</div>
+
+            <div style="text-align: left; max-width: 650px; margin: 0 auto;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Domain Mastery Breakdown</h3>
+                <div id="results-domain-breakdown"></div>
+            </div>
+
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 2.5rem;">
+                <button class="btn" id="btn-view-certificate" onclick="openCertificateModal()">🎓 View Official Certificate</button>
+                <button class="btn btn-outline" onclick="startQuiz(STATE.quizMode, STATE.currentQuestions.length)">🔄 Retake Exam (Shuffled)</button>
+                <button class="btn btn-outline" onclick="switchTab('dashboard')">🏠 Back to Dashboard</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Certificate Modal -->
+    <div class="modal-overlay" id="certificate-modal">
+        <div class="certificate-frame">
+            <div class="cert-cpace-logo">CPACE PHILIPPINES</div>
+            <div class="cert-cpace-sub">Center for Professional Advancement and Continuing Education</div>
+            
+            <div class="cert-title">Certificate of Exam Mastery</div>
+            <p style="font-size: 0.95rem; color: #64748b;">This is proudly presented to</p>
+            
+            <div class="cert-recipient">Kate</div>
+            
+            <div class="cert-statement">
+                For successfully demonstrating comprehensive professional mastery across Strategic Planning, Consumer Psychology, Market Research, B2B Dynamics, IMC, and Modern Digital Marketing Principles in accordance with the <strong>Certified Marketing Management Specialist (CMMS)®</strong> 2026 standards.
+            </div>
+
+            <div class="cert-footer-grid">
+                <div style="text-align: left;">
+                    <div style="font-weight: 700; font-size: 0.9rem;" id="cert-date-display">Date</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">Date Issued</div>
+                </div>
+                <div style="font-size: 2.5rem;">🎖️</div>
+                <div style="text-align: right;">
+                    <div style="font-weight: 800; color: #1e5631; font-family: cursive, sans-serif; font-size: 1.1rem;">CPACE Academic Board</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">Assessment Committee</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;" class="no-print">
+                <button class="btn" onclick="printCertificate()">🖨️ Print / Save PDF</button>
+                <button class="btn btn-outline" onclick="closeCertificateModal()">✕ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="questions.js"></script>
+    <script src="handbook_data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
