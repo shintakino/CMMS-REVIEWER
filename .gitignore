@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+*.log
+.vercel/
+test_verify.js
+.env
+.env.local
+.env.*.local
+dist/

@@ -168,6 +168,49 @@ body {
     border: 1px solid var(--accent);
 }
 
+.db-status-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.db-status-chip.connected {
+    background: var(--success-bg);
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.db-status-chip.disconnected {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.db-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-soft);
+    display: inline-block;
+}
+
+.db-status-chip.connected .db-status-dot {
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+}
+
+.db-status-chip.disconnected .db-status-dot {
+    background: var(--danger);
+    box-shadow: 0 0 8px var(--danger);
+}
+
 .btn-icon {
     background: var(--bg-subtle);
     border: 1px solid var(--border);
@@ -187,6 +230,50 @@ body {
     background: var(--border);
     transform: translateY(-1px);
 }
+
+.account-chip {
+    border: 1px solid var(--border);
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: var(--radius-full);
+    padding: 0.35rem 0.75rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    place-items: center;
+    padding: 1.25rem;
+    background: rgba(9, 20, 14, 0.72);
+    backdrop-filter: blur(5px);
+}
+
+.auth-overlay.active { display: grid; }
+
+.auth-card {
+    width: min(100%, 400px);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+.auth-mark { font-size: 2.5rem; margin-bottom: 0.6rem; }
+.auth-card h1 { font-size: 1.55rem; margin-bottom: 0.25rem; }
+.auth-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+.auth-card label { display: block; font-size: 0.85rem; font-weight: 700; margin: 0.85rem 0 0.35rem; }
+.auth-card input { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; font: inherit; color: var(--text-main); background: var(--bg-main); }
+.auth-submit { width: 100%; margin-top: 1.1rem; padding: 0.75rem; border: 0; border-radius: var(--radius-sm); background: var(--primary); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.auth-switch { width: 100%; margin-top: 0.65rem; border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+.auth-card .auth-error { min-height: 1.25rem; margin: 0.65rem 0 0; color: var(--danger); }
+.auth-card .auth-offline-note { margin: 1.2rem 0 0; font-size: 0.78rem; }
 
 /* Kate Encouragement Banner */
 .kate-banner {

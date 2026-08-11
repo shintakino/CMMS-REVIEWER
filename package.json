@@ -1,0 +1,28 @@
+{
+  "name": "kate-cmms-exam-prep",
+  "version": "1.0.0",
+  "description": "Certified Marketing Management Specialist (CMMS) Exam Prep Application with Drizzle ORM and PostgreSQL",
+  "main": "app.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "db:push": "drizzle-kit push",
+    "db:seed": "tsx db/seed.ts",
+    "db:create-user": "tsx db/create-user.ts",
+    "db:studio": "drizzle-kit studio"
+  },
+  "keywords": ["cmms", "drizzle", "postgres", "cpace", "exam-prep"],
+  "author": "Antigravity Pair Programmer",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.38.4",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "drizzle-kit": "^0.30.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

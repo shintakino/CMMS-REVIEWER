@@ -24,11 +24,24 @@ const STATE = {
     bookmarkedIds: new Set(),
     streakCount: 1,
     lastDailyDate: null,
-    flashcardIndex: 0
+    flashcardIndex: 0,
+    user: null,
+    isDbConnected: false,
+    authMode: 'login'
 };
 
 // Storage Keys
 const STORAGE_KEY = 'CMMS_KATE_PREP_DATA_V1';
+const AUTH_STORAGE_KEY = 'CMMS_KATE_PREP_AUTH_V1';
+const SYNC_QUEUE_KEY = 'CMMS_KATE_PREP_SYNC_QUEUE_V1';
+
+function userStorageKey() {
+    return STATE.user ? `${STORAGE_KEY}_${STATE.user.userName}` : STORAGE_KEY;
+}
+
+function getAuthHeaders() {
+    return STATE.user?.token ? { 'Authorization': `Bearer ${STATE.user.token}` } : {};
+}
 
 // Audio Chimes using Web Audio API (No external sound files required!)
 const SoundFX = {
@@ -98,17 +111,210 @@ const SoundFX = {
 
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
-    loadStateFromStorage();
     setupEventListeners();
-    updateDashboardUI();
     renderHandbookGuide();
-    checkDailyStreak();
+    if (restoreSession()) {
+        startAuthenticatedSession();
+    } else {
+        showAuthOverlay();
+    }
+    window.addEventListener('online', () => initDatabaseSync());
 });
+
+function restoreSession() {
+    try {
+        const session = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+        if (session?.token && session?.userName) {
+            STATE.user = session;
+            return true;
+        }
+    } catch (e) { console.warn('Could not restore saved session.', e); }
+    return false;
+}
+
+function startAuthenticatedSession() {
+    loadStateFromStorage();
+    checkDailyStreak();
+    updateAccountUI();
+    updateDashboardUI();
+    initDatabaseSync();
+}
+
+function updateAccountUI() {
+    const name = document.getElementById('account-name');
+    if (name) name.textContent = STATE.user?.userName || 'Sign in';
+}
+
+function showAuthOverlay() {
+    const overlay = document.getElementById('auth-overlay');
+    if (overlay) {
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+    }
+}
+
+function hideAuthOverlay() {
+    const overlay = document.getElementById('auth-overlay');
+    if (overlay) {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+}
+
+function resetPersistentState() {
+    STATE.history = [];
+    STATE.missedQuestionIds = new Set();
+    STATE.bookmarkedIds = new Set();
+    STATE.streakCount = 1;
+    STATE.lastDailyDate = null;
+}
+
+async function initDatabaseSync() {
+    const statusChip = document.getElementById('db-status-chip');
+    const statusText = document.getElementById('db-status-text');
+
+    if (!STATE.user?.token) return;
+    try {
+        const res = await fetch('/api/progress', { headers: getAuthHeaders() });
+        if (res.status === 401) {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            STATE.user = null;
+            resetPersistentState();
+            updateAccountUI();
+            showAuthOverlay();
+            return;
+        }
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success) {
+                STATE.isDbConnected = true;
+                if (statusChip) {
+                    statusChip.className = "db-status-chip connected";
+                    statusChip.title = "Connected to PostgreSQL via Drizzle ORM";
+                }
+                if (statusText) statusText.textContent = "PostgreSQL Online";
+
+                // Merge DB state with local storage state
+                const dbProg = data.progress;
+                if (dbProg) {
+                    if (dbProg.streakCount > STATE.streakCount) STATE.streakCount = dbProg.streakCount;
+                    if (dbProg.lastDailyDate) STATE.lastDailyDate = dbProg.lastDailyDate;
+                    if (Array.isArray(dbProg.missedQuestionIds)) dbProg.missedQuestionIds.forEach(id => STATE.missedQuestionIds.add(id));
+                    if (Array.isArray(dbProg.bookmarkedQuestionIds)) dbProg.bookmarkedQuestionIds.forEach(id => STATE.bookmarkedIds.add(id));
+                }
+
+                await loadHistoryFromDb();
+                await flushSyncQueue();
+            } else {
+                throw new Error("No database profile returned");
+            }
+        } else {
+            throw new Error("API route offline");
+        }
+    } catch (e) {
+        console.warn("PostgreSQL connection offline. App running in offline LocalStorage mode.", e);
+        STATE.isDbConnected = false;
+        if (statusChip) {
+            statusChip.className = "db-status-chip disconnected";
+            statusChip.title = "Running locally using LocalStorage fallback";
+        }
+        if (statusText) statusText.textContent = "Local Mode";
+    }
+
+    // Refresh display values after sync
+    const streakEl = document.getElementById('kate-streak-val');
+    if (streakEl) streakEl.textContent = STATE.streakCount;
+    updateDashboardUI();
+}
+
+async function pushProgressToDb() {
+    queueSyncOperation('progress', {
+        streakCount: STATE.streakCount,
+        lastDailyDate: STATE.lastDailyDate,
+        missedQuestionIds: Array.from(STATE.missedQuestionIds),
+        bookmarkedQuestionIds: Array.from(STATE.bookmarkedIds)
+    });
+    return flushSyncQueue();
+}
+
+function syncQueueKey() { return STATE.user ? `${SYNC_QUEUE_KEY}_${STATE.user.userName}` : SYNC_QUEUE_KEY; }
+
+function getSyncQueue() {
+    try { return JSON.parse(localStorage.getItem(syncQueueKey()) || '[]'); }
+    catch { return []; }
+}
+
+function queueSyncOperation(type, payload) {
+    if (!STATE.user) return;
+    const queue = getSyncQueue();
+    // Progress is a snapshot: retaining only its latest form avoids stale overwrites.
+    if (type === 'progress') {
+        const previous = queue.findIndex(item => item.type === 'progress');
+        if (previous >= 0) queue.splice(previous, 1);
+    }
+    queue.push({ id: crypto.randomUUID(), type, payload, queuedAt: new Date().toISOString() });
+    localStorage.setItem(syncQueueKey(), JSON.stringify(queue));
+}
+
+async function flushSyncQueue() {
+    if (!STATE.isDbConnected || !STATE.user?.token || !navigator.onLine) return;
+    const queue = getSyncQueue();
+    const remaining = [];
+    for (const item of queue) {
+        try {
+            const endpoint = item.type === 'result' ? '/api/results' : '/api/progress';
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+                body: JSON.stringify(item.payload)
+            });
+            if (!response.ok) throw new Error(`Sync request failed (${response.status})`);
+        } catch (error) {
+            remaining.push(item);
+            console.warn('Sync is queued until the connection is available.', error);
+        }
+    }
+    localStorage.setItem(syncQueueKey(), JSON.stringify(remaining));
+}
+
+async function loadHistoryFromDb() {
+    if (!STATE.isDbConnected) return;
+    try {
+        const res = await fetch('/api/results', { headers: getAuthHeaders() });
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success && Array.isArray(data.history)) {
+                // Merge history (remove duplicates based on date)
+                const localIds = new Set(STATE.history.map(h => h.clientSyncId).filter(Boolean));
+                const localDates = new Set(STATE.history.map(h => h.date));
+                data.history.forEach(h => {
+                    const completedDate = h.completedAt || h.date;
+                    if ((!h.clientSyncId || !localIds.has(h.clientSyncId)) && !localDates.has(completedDate)) {
+                        STATE.history.push({
+                            date: completedDate,
+                            clientSyncId: h.clientSyncId,
+                            mode: h.mode,
+                            total: h.totalQuestions || h.total,
+                            correct: h.correctCount || h.correct,
+                            scorePercent: h.scorePercent,
+                            passed: h.passed,
+                            categoryBreakdown: h.categoryBreakdown
+                        });
+                    }
+                });
+                // Sort history descending by date
+                STATE.history.sort((a, b) => new Date(b.date) - new Date(a.date));
+            }
+        }
+    } catch (e) {
+        console.error("Failed to load history from database", e);
+    }
+}
 
 // Load persistent data
 function loadStateFromStorage() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(userStorageKey());
         if (raw) {
             const data = JSON.parse(raw);
             STATE.history = data.history || [];
@@ -125,7 +331,7 @@ function loadStateFromStorage() {
     }
 }
 
-// Save state to localStorage
+// Save state to localStorage & PostgreSQL
 function saveStateToStorage() {
     try {
         const payload = {
@@ -136,7 +342,8 @@ function saveStateToStorage() {
             lastDailyDate: STATE.lastDailyDate,
             theme: document.documentElement.getAttribute('data-theme') || 'light'
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(userStorageKey(), JSON.stringify(payload));
+        pushProgressToDb();
     } catch (e) {
         console.error('Failed to save state to localStorage', e);
     }
@@ -162,6 +369,18 @@ function checkDailyStreak() {
 
 // Event Listeners setup
 function setupEventListeners() {
+    const authForm = document.getElementById('auth-form');
+    if (authForm) authForm.addEventListener('submit', submitAuthentication);
+    const authSwitch = document.getElementById('auth-switch');
+    if (authSwitch) authSwitch.addEventListener('click', () => {
+        STATE.authMode = STATE.authMode === 'login' ? 'register' : 'login';
+        updateAuthForm();
+    });
+    const accountButton = document.getElementById('btn-account');
+    if (accountButton) accountButton.addEventListener('click', () => {
+        if (STATE.user) logout();
+        else showAuthOverlay();
+    });
     // Navigation tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -200,6 +419,56 @@ function setupEventListeners() {
     if (importInput) {
         importInput.addEventListener('change', importUserData);
     }
+}
+
+function updateAuthForm() {
+    const registering = STATE.authMode === 'register';
+    document.getElementById('auth-title').textContent = registering ? 'Create your account' : 'Welcome back';
+    document.getElementById('auth-description').textContent = registering
+        ? 'Create an account to sync your study progress securely.'
+        : 'Sign in to keep your study progress synced across devices.';
+    document.getElementById('auth-submit').textContent = registering ? 'Create account' : 'Sign in';
+    document.getElementById('auth-switch').textContent = registering ? 'Already have an account? Sign in' : 'New here? Create an account';
+    document.getElementById('auth-error').textContent = '';
+}
+
+async function submitAuthentication(event) {
+    event.preventDefault();
+    const userName = document.getElementById('auth-username').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const error = document.getElementById('auth-error');
+    const submit = document.getElementById('auth-submit');
+    submit.disabled = true;
+    error.textContent = '';
+    try {
+        const response = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: STATE.authMode, userName, password })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'Unable to sign in.');
+        STATE.user = { userName: data.user.userName, token: data.token };
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(STATE.user));
+        resetPersistentState();
+        hideAuthOverlay();
+        startAuthenticatedSession();
+    } catch (err) {
+        error.textContent = navigator.onLine ? err.message : 'You are offline. Connect once to sign in or create an account.';
+    } finally {
+        submit.disabled = false;
+    }
+}
+
+function logout() {
+    if (!confirm(`Sign out of ${STATE.user.userName} on this device? Your offline changes have been kept locally.`)) return;
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    STATE.user = null;
+    STATE.isDbConnected = false;
+    resetPersistentState();
+    updateAccountUI();
+    updateDashboardUI();
+    showAuthOverlay();
 }
 
 // Tab Switching
@@ -274,7 +543,8 @@ function updateDashboardUI() {
 }
 
 // Start Quiz Session with Complete Randomization
-function startQuiz(mode, param = null) {
+// Start Quiz Session with Complete Randomization
+async function startQuiz(mode, param = null) {
     clearInterval(STATE.timerInterval);
     STATE.quizMode = mode;
     STATE.currentIndex = 0;
@@ -286,49 +556,84 @@ function startQuiz(mode, param = null) {
     let questionSet = [];
     let timerMinutes = 0;
 
+    // Show loading spinner/message on quiz screen
+    document.getElementById('quiz-question-text').textContent = "Shuffling and loading questions from database...";
+    document.getElementById('quiz-options-container').innerHTML = '';
+    document.querySelectorAll('.tab-content-pane').forEach(p => p.style.display = 'none');
+    document.getElementById('quiz-active-screen').style.display = 'block';
+
+    // Set configuration variables
+    let fetchCategory = null;
+    let fetchCount = 25;
     if (mode === 'daily') {
         STATE.isInstantFeedback = true;
-        questionSet = getRandomizedQuiz(25);
+        fetchCount = 25;
         timerMinutes = 30;
     } else if (mode === 'mock') {
         const count = param || 50;
         STATE.isInstantFeedback = false; // Official exam mode
-        questionSet = getRandomizedQuiz(count);
+        fetchCount = count;
         timerMinutes = count === 100 ? 120 : (count === 75 ? 90 : 60);
     } else if (mode === 'topic') {
         STATE.isInstantFeedback = true;
-        questionSet = getRandomizedQuiz(50, param);
-        timerMinutes = 0; // untimed practice
+        fetchCategory = param;
+        fetchCount = 50;
+        timerMinutes = 0;
     } else if (mode === 'quick10') {
         STATE.isInstantFeedback = true;
-        questionSet = getRandomizedQuiz(10);
+        fetchCount = 10;
         timerMinutes = 12;
     } else if (mode === 'quick25') {
         STATE.isInstantFeedback = true;
-        questionSet = getRandomizedQuiz(25);
+        fetchCount = 25;
         timerMinutes = 30;
     } else if (mode === 'missed') {
         STATE.isInstantFeedback = true;
-        const missedPool = CMMS_QUESTION_BANK.filter(q => STATE.missedQuestionIds.has(q.id));
-        if (missedPool.length === 0) {
-            alert("Awesome job, Kate! You currently have 0 missed questions! Take a mock exam to test your skills.");
-            return;
-        }
-        // Deep clone and shuffle
-        questionSet = getRandomizedQuiz(missedPool.length).filter(q => STATE.missedQuestionIds.has(q.id));
         timerMinutes = 0;
     } else if (mode === 'bookmarks') {
         STATE.isInstantFeedback = true;
-        const bookmarkedPool = CMMS_QUESTION_BANK.filter(q => STATE.bookmarkedIds.has(q.id));
-        if (bookmarkedPool.length === 0) {
-            alert("You don't have any bookmarked questions yet! Bookmark tricky questions while practicing.");
-            return;
-        }
-        questionSet = getRandomizedQuiz(bookmarkedPool.length).filter(q => STATE.bookmarkedIds.has(q.id));
         timerMinutes = 0;
     }
 
-    if (questionSet.length === 0) {
+    try {
+        if (mode === 'missed') {
+            const missedPool = CMMS_QUESTION_BANK.filter(q => STATE.missedQuestionIds.has(q.id));
+            if (missedPool.length === 0) {
+                alert("Awesome job, Kate! You currently have 0 missed questions! Take a mock exam to test your skills.");
+                switchTab('dashboard');
+                return;
+            }
+            questionSet = getRandomizedQuiz(missedPool.length).filter(q => STATE.missedQuestionIds.has(q.id));
+        } else if (mode === 'bookmarks') {
+            const bookmarkedPool = CMMS_QUESTION_BANK.filter(q => STATE.bookmarkedIds.has(q.id));
+            if (bookmarkedPool.length === 0) {
+                alert("You don't have any bookmarked questions yet! Bookmark tricky questions while practicing.");
+                switchTab('dashboard');
+                return;
+            }
+            questionSet = getRandomizedQuiz(bookmarkedPool.length).filter(q => STATE.bookmarkedIds.has(q.id));
+        } else {
+            // Fetch from API
+            const categoryParam = fetchCategory ? `&category=${encodeURIComponent(fetchCategory)}` : '';
+            const res = await fetch(`/api/questions?count=${fetchCount}${categoryParam}`);
+            if (res.ok) {
+                const data = await res.json();
+                questionSet = data.questions || [];
+            } else {
+                throw new Error("Failed to load from API");
+            }
+        }
+    } catch (e) {
+        console.warn("API load failed, falling back to local dataset", e);
+        // Fallback to local
+        if (mode === 'topic') {
+            questionSet = getRandomizedQuiz(50, param);
+        } else {
+            questionSet = getRandomizedQuiz(fetchCount);
+        }
+    }
+
+    if (!questionSet || questionSet.length === 0) {
         questionSet = getRandomizedQuiz(25);
     }
 
@@ -352,10 +657,6 @@ function startQuiz(mode, param = null) {
     } else {
         timerEl.style.display = 'none';
     }
-
-    // Switch view to Quiz Screen
-    document.querySelectorAll('.tab-content-pane').forEach(p => p.style.display = 'none');
-    document.getElementById('quiz-active-screen').style.display = 'block';
 
     renderCurrentQuestion();
     renderQuestionPalette();
@@ -568,7 +869,7 @@ function renderQuestionPalette() {
 }
 
 // Submit Quiz & Generate Score Results
-function submitQuiz() {
+async function submitQuiz() {
     clearInterval(STATE.timerInterval);
     STATE.quizFinished = true;
 
@@ -600,6 +901,7 @@ function submitQuiz() {
     // Record Exam Attempt
     const attemptRecord = {
         date: new Date().toISOString(),
+        clientSyncId: crypto.randomUUID(),
         mode: STATE.quizMode,
         total,
         correct: correctCount,
@@ -618,6 +920,18 @@ function submitQuiz() {
     }
 
     saveStateToStorage();
+
+    // This remains in local storage first, then is delivered when online.
+    queueSyncOperation('result', {
+        clientSyncId: attemptRecord.clientSyncId,
+        mode: STATE.quizMode,
+        totalQuestions: total,
+        correctCount,
+        scorePercent,
+        passed,
+        categoryBreakdown: categoryStats
+    });
+    flushSyncQueue();
 
     // Display Results View
     document.getElementById('quiz-active-screen').style.display = 'none';

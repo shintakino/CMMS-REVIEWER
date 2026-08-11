@@ -20,10 +20,17 @@
             </div>
 
             <div class="nav-actions">
+                <div class="db-status-chip" id="db-status-chip" title="Database Connection Status">
+                    <span class="db-status-dot"></span>
+                    <span id="db-status-text">Connecting...</span>
+                </div>
                 <div class="kate-streak-chip" title="Daily study streak">
                     <span>🔥</span>
                     <span>Streak: <span id="kate-streak-val">1</span>d</span>
                 </div>
+                <button class="account-chip" id="btn-account" title="Account settings">
+                    <span id="account-name">Sign in</span>
+                </button>
                 <button class="btn-icon" id="btn-toggle-sound" title="Toggle Sound">🔔</button>
                 <button class="btn-icon" id="btn-toggle-theme" title="Toggle Dark/Light Mode">🌓</button>
                 <button class="btn-icon" id="btn-export-data" title="Backup / Export Progress">💾</button>
@@ -34,6 +41,22 @@
             </div>
         </div>
     </header>
+
+    <div class="auth-overlay" id="auth-overlay" aria-hidden="true">
+        <form class="auth-card" id="auth-form">
+            <div class="auth-mark">🎓</div>
+            <h1 id="auth-title">Welcome back</h1>
+            <p id="auth-description">Sign in to keep your study progress synced across devices.</p>
+            <label for="auth-username">Username</label>
+            <input id="auth-username" name="username" autocomplete="username" minlength="3" maxlength="64" required>
+            <label for="auth-password">Password</label>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+            <p class="auth-error" id="auth-error" role="alert"></p>
+            <button class="auth-submit" id="auth-submit" type="submit">Sign in</button>
+            <button class="auth-switch" id="auth-switch" type="button">New here? Create an account</button>
+            <p class="auth-offline-note">Your work is saved on this device while offline and automatically syncs when you reconnect.</p>
+        </form>
+    </div>
 
     <!-- Kate Encouragement Banner -->
     <section class="kate-banner">
