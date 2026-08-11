@@ -1,0 +1,75 @@
+/* Responsive layout overrides for phones, tablets, and narrow desktop windows. */
+img, svg, canvas, video { max-width: 100%; }
+.nav-container, .kate-banner-container, .main-wrapper, .action-card, .stat-box,
+.quiz-wrapper, .results-card, .certificate-frame { min-width: 0; }
+
+@media (max-width: 900px) {
+  .nav-container { flex-wrap: wrap; }
+  .nav-actions { flex: 1 1 100%; justify-content: flex-end; }
+  .dashboard-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .nav-container { padding: .7rem .85rem; gap: .7rem; }
+  .brand-wrapper { width: 100%; }
+  .brand-title { font-size: 1rem; }
+  .brand-subtitle { font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-actions { justify-content: flex-start; gap: .45rem; overflow-x: auto; padding-bottom: .1rem; scrollbar-width: none; }
+  .nav-actions::-webkit-scrollbar { display: none; }
+  .db-status-chip, .kate-streak-chip, .account-chip { flex: 0 0 auto; font-size: .72rem; padding: .32rem .55rem; }
+  .main-wrapper { padding: 1rem .75rem 2.5rem; }
+  .tab-navigation { margin: 0 -.1rem 1.25rem; padding: 0 .1rem .5rem; }
+  .tab-btn { padding: .58rem .8rem; font-size: .8rem; }
+  .kate-banner { padding: .9rem .85rem; }
+  .kate-banner-left { align-items: flex-start; }
+  .kate-greeting { font-size: .95rem; }
+  .kate-quote { font-size: .78rem; }
+  .dashboard-grid, .stats-strip, .domain-breakdown-grid { grid-template-columns: minmax(0, 1fr); }
+  .action-card, .stat-box { padding: 1.1rem; }
+  .card-tag { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .quiz-header { padding: .8rem; align-items: stretch; }
+  .quiz-progress-info { flex: 1 1 100%; }
+  .quiz-progress-info, .quiz-timer { justify-content: space-between; }
+  .quiz-timer { align-self: flex-start; }
+  .quiz-body { padding: 1.1rem .85rem; }
+  .question-meta { align-items: flex-start; }
+  .question-actions-top { flex-wrap: wrap; justify-content: flex-end; }
+  .question-text { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .option-btn { padding: .85rem; gap: .7rem; font-size: .92rem; }
+  .quiz-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quiz-footer .btn { width: 100%; padding-inline: .7rem; }
+  .palette-grid { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: .3rem; }
+  .palette-item { width: 34px; height: 34px; }
+
+  .results-card { padding: 1.5rem .9rem; }
+  .results-title { font-size: 1.45rem; overflow-wrap: anywhere; }
+  .results-score-display { margin: 1rem 0; padding-inline: 1.25rem; }
+  .results-score-num { font-size: 2.5rem; }
+  .results-verdict { max-width: 100%; font-size: .95rem; overflow-wrap: anywhere; }
+  .flashcard { min-height: 270px; }
+  .flashcard-face { padding: 1.5rem 1rem; }
+  .flashcard-text { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .flashcard-wrapper + div { flex-wrap: wrap; }
+  #handbook-formulas-list { grid-template-columns: minmax(0, 1fr) !important; }
+
+  .certificate-frame { max-height: calc(100vh - 2rem); overflow-y: auto; border-width: 7px; padding: 1.5rem 1rem; }
+  .cert-cpace-logo { font-size: 1.2rem; }
+  .cert-cpace-sub { font-size: .62rem; letter-spacing: .5px; }
+  .cert-title { font-size: 1.05rem; letter-spacing: .8px; }
+  .cert-recipient { padding-inline: .75rem; }
+  .cert-statement { font-size: .88rem; }
+  .cert-footer-grid { margin-top: 1.25rem; }
+  .modal-overlay, .auth-overlay { padding: .75rem; }
+  .auth-card { padding: 1.35rem; }
+}
+
+@media (max-width: 380px) {
+  .brand-badge { font-size: .72rem; padding-inline: .5rem; }
+  .brand-title { font-size: .9rem; }
+  .db-status-chip { max-width: 135px; }
+  .quiz-footer { grid-template-columns: minmax(0, 1fr); }
+  .question-actions-top { width: 100%; justify-content: flex-start; }
+  .question-actions-top .btn { flex: 1 1 auto; }
+}
