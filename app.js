@@ -761,10 +761,10 @@ function renderCurrentQuestion() {
     const nextBtn = document.getElementById('btn-next-q');
     if (STATE.currentIndex === STATE.currentQuestions.length - 1) {
         nextBtn.innerHTML = 'Finish & Submit ➔';
-        nextBtn.onclick = submitQuiz;
+        nextBtn.onclick = handleQuizContinue;
     } else {
         nextBtn.innerHTML = 'Next ➔';
-        nextBtn.onclick = nextQuestion;
+        nextBtn.onclick = handleQuizContinue;
     }
 
     renderQuestionPalette();
@@ -843,6 +843,16 @@ function nextQuestion() {
     }
 }
 
+function handleQuizContinue(event) {
+    event?.preventDefault();
+    if (STATE.quizFinished || !STATE.currentQuestions.length) return;
+    if (STATE.currentIndex === STATE.currentQuestions.length - 1) {
+        submitQuiz();
+    } else {
+        nextQuestion();
+    }
+}
+
 function jumpToQuestion(idx) {
     STATE.currentIndex = idx;
     renderCurrentQuestion();
@@ -870,6 +880,7 @@ function renderQuestionPalette() {
 
 // Submit Quiz & Generate Score Results
 async function submitQuiz() {
+    if (STATE.quizFinished) return;
     clearInterval(STATE.timerInterval);
     STATE.quizFinished = true;
 
@@ -901,7 +912,7 @@ async function submitQuiz() {
     // Record Exam Attempt
     const attemptRecord = {
         date: new Date().toISOString(),
-        clientSyncId: crypto.randomUUID(),
+        clientSyncId: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         mode: STATE.quizMode,
         total,
         correct: correctCount,
