@@ -82,7 +82,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }));
   } catch (error: any) {
     // Fallback gracefully to local dataset
-    const fallbackQuiz = getRandomizedQuiz(count, category);
+    const fallbackQuiz = getRandomizedQuiz(count, category as any);
     res.statusCode = 200;
     res.end(JSON.stringify({
       success: true,

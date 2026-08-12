@@ -239,6 +239,13 @@ async function pushProgressToDb() {
 
 function syncQueueKey() { return STATE.user ? `${SYNC_QUEUE_KEY}_${STATE.user.userName}` : SYNC_QUEUE_KEY; }
 
+// Keep offline syncing compatible with HTTP/local environments and older browsers.
+function createClientId() {
+    return globalThis.crypto && typeof globalThis.crypto.randomUUID === "function"
+        ? globalThis.crypto.randomUUID()
+        : String(Date.now()) + "-" + Math.random().toString(16).slice(2) + "-" + Math.random().toString(16).slice(2);
+}
+
 function getSyncQueue() {
     try { return JSON.parse(localStorage.getItem(syncQueueKey()) || '[]'); }
     catch { return []; }
@@ -252,7 +259,7 @@ function queueSyncOperation(type, payload) {
         const previous = queue.findIndex(item => item.type === 'progress');
         if (previous >= 0) queue.splice(previous, 1);
     }
-    queue.push({ id: crypto.randomUUID(), type, payload, queuedAt: new Date().toISOString() });
+    queue.push({ id: createClientId(), type, payload, queuedAt: new Date().toISOString() });
     localStorage.setItem(syncQueueKey(), JSON.stringify(queue));
 }
 
@@ -912,7 +919,7 @@ async function submitQuiz() {
     // Record Exam Attempt
     const attemptRecord = {
         date: new Date().toISOString(),
-        clientSyncId: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        clientSyncId: createClientId(),
         mode: STATE.quizMode,
         total,
         correct: correctCount,
