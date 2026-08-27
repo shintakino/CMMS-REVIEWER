@@ -31,12 +31,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       list = await db.select().from(questions);
     }
 
-    // If DB is not yet populated or offline, fallback to the in-memory verified bank
+    // Keep the API useful while an existing database is being reseeded: append
+    // any newer local questions that are not present in PostgreSQL yet.
+    const localQuestions = category && category !== 'ALL'
+      ? CMMS_QUESTION_BANK.filter((q: any) => q.category === category)
+      : CMMS_QUESTION_BANK;
     if (!list || list.length === 0) {
-      list = CMMS_QUESTION_BANK;
-      if (category && category !== 'ALL') {
-        list = list.filter(q => q.category === category);
-      }
+      list = localQuestions;
+    } else {
+      const databaseIds = new Set(list.map((q: any) => q.id));
+      list = [...list, ...localQuestions.filter((q: any) => !databaseIds.has(q.id))];
     }
 
     // Apply Fisher-Yates shuffle if randomized

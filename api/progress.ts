@@ -37,8 +37,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const data = await parseBody(req);
       const updated = await db.insert(userProgress).values({
         userName: userName,
-        streakCount: data.streakCount !== undefined ? data.streakCount : 1,
-        lastDailyDate: data.lastDailyDate || new Date().toISOString().split('T')[0],
+        streakCount: data.streakCount !== undefined ? data.streakCount : 0,
+        lastDailyDate: data.lastDailyDate !== undefined ? data.lastDailyDate : null,
         missedQuestionIds: Array.isArray(data.missedQuestionIds) ? data.missedQuestionIds : [],
         bookmarkedQuestionIds: Array.isArray(data.bookmarkedQuestionIds) ? data.bookmarkedQuestionIds : [],
         readinessScore: data.readinessScore || 85,

@@ -30,7 +30,7 @@ export const examResults = pgTable('exam_results', {
   scorePercent: integer('score_percent').notNull(),
   passed: boolean('passed').notNull(),
   categoryBreakdown: jsonb('category_breakdown').$type<Record<string, { total: number; correct: number }>>(),
-  // A browser-generated ID makes retrying offline submissions safe.
+  // A browser-generated ID makes repeated online submissions idempotent.
   clientSyncId: varchar('client_sync_id', { length: 64 }).unique(),
   completedAt: timestamp('completed_at').defaultNow().notNull(),
 });
@@ -39,7 +39,7 @@ export const examResults = pgTable('exam_results', {
 export const userProgress = pgTable('user_progress', {
   id: serial('id').primaryKey(),
   userName: varchar('user_name', { length: 64 }).default('Kate').unique().notNull(),
-  streakCount: integer('streak_count').default(1).notNull(),
+  streakCount: integer('streak_count').default(0).notNull(),
   lastDailyDate: varchar('last_daily_date', { length: 16 }),
   missedQuestionIds: jsonb('missed_question_ids').$type<string[]>().default([]).notNull(),
   bookmarkedQuestionIds: jsonb('bookmarked_question_ids').$type<string[]>().default([]).notNull(),

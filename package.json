@@ -9,6 +9,7 @@
     "db:push": "drizzle-kit push",
     "db:seed": "tsx db/seed.ts",
     "db:create-user": "tsx db/create-user.ts",
+    "test": "node tests/streak.test.js",
     "db:studio": "drizzle-kit studio"
   },
   "keywords": ["cmms", "drizzle", "postgres", "cpace", "exam-prep"],

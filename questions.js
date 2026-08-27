@@ -18,7 +18,8 @@ const CMMS_CATEGORIES = {
     MARCOM_IMC: "Integrated Marketing Communications (IMC) & AIDA",
     ADV_PR_PROMO: "Advertising, PR & Sales Promotion",
     DIGITAL_SOCIAL: "Digital Marketing, Social Media & Social Commerce",
-    TERMS_CALCS: "Formulas, Key Terms & Calculations"
+    TERMS_CALCS: "Formulas, Key Terms & Calculations",
+    SITUATIONAL: "Situational Marketing Scenarios"
 };
 
 const CMMS_QUESTION_BANK = [
@@ -2148,6 +2149,574 @@ const CMMS_QUESTION_BANK = [
         correct: 2,
         explanation: "ROI = (Net Profit / Total Investment) * 100 = ($300,000 / $1,000,000) * 100 = 30%.",
         reference: "Chapter: Key Terms & Calculations, Page 236"
+    },
+
+    // -------------------------------------------------------------------------
+    // DOMAIN 15: SITUATIONAL MARKETING SCENARIOS
+    // -------------------------------------------------------------------------
+    {
+        id: "Q149",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A meal-kit company asks customers what outcomes they want, redesigns its service around easier weeknight cooking, and measures repeat orders. Which orientation is it demonstrating?",
+        options: [
+            "Production orientation",
+            "Sales orientation",
+            "Market orientation",
+            "Product orientation"
+        ],
+        correct: 2,
+        explanation: "The company begins with customer needs, coordinates its decisions around those needs, and measures long-term relationship results, which reflects market orientation.",
+        reference: "Chapter: Marketing Principles & Philosophies"
+    },
+    {
+        id: "Q150",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A grocery app learns that shoppers value shorter checkout time more than extra coupons. It redesigns the app to save steps, even though the change costs more to build. What customer-value principle is being applied?",
+        options: [
+            "Value is based only on the lowest price",
+            "Value is the customer's perceived benefits relative to perceived costs",
+            "Value is identical for every customer",
+            "Value is created only by the sales team"
+        ],
+        correct: 1,
+        explanation: "Customer value compares the benefits customers perceive with the monetary and nonmonetary costs they give up.",
+        reference: "Chapter: Customer Value & Market Orientation"
+    },
+    {
+        id: "Q151",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A small coffee brand discovers that its strongest capability is rapid delivery, while a larger rival has a much bigger advertising budget. Which strategic planning action should come first?",
+        options: [
+            "Copy the rival's entire advertising campaign",
+            "Match the rival's price regardless of cost",
+            "Use the internal capability to identify a defensible opportunity",
+            "Stop collecting information and launch nationally"
+        ],
+        correct: 2,
+        explanation: "Strategic planning connects internal strengths with external opportunities so the firm can build a realistic competitive position.",
+        reference: "Chapter: Strategic Planning & Competitive Advantage"
+    },
+    {
+        id: "Q152",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A sportswear company sells its existing running shoes to a new overseas market without changing the product. In Ansoff's Matrix, this is:",
+        options: [
+            "Market penetration",
+            "Market development",
+            "Product development",
+            "Diversification"
+        ],
+        correct: 1,
+        explanation: "The company is taking an existing product into a new market, which is market development.",
+        reference: "Chapter: Strategic Planning & Portfolio Models"
+    },
+    {
+        id: "Q153",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A business unit has a high market share in a slow-growth category and generates more cash than it needs to maintain its position. How should management generally use it?",
+        options: [
+            "Treat it as a Cash Cow and use surplus cash to fund selected growth opportunities",
+            "Treat it as a Question Mark and invest without review",
+            "Exit immediately because the market is not growing",
+            "Spend all surplus cash on unrelated discounts"
+        ],
+        correct: 0,
+        explanation: "A high-share, low-growth unit is a BCG Cash Cow. Its surplus cash can support Stars or carefully chosen Question Marks.",
+        reference: "Chapter: Strategic Planning & Portfolio Models"
+    },
+    {
+        id: "Q154",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A customer notices that a laptop is failing, searches reviews, compares three brands, buys one, and later wonders whether another model was better. Which post-purchase concept explains the final reaction?",
+        options: [
+            "Selective exposure",
+            "Cognitive dissonance",
+            "Routine response behavior",
+            "Reference-group influence"
+        ],
+        correct: 1,
+        explanation: "Regret or uncertainty after a high-involvement purchase is post-purchase cognitive dissonance.",
+        reference: "Chapter: Consumer Decision-Making & Psychology"
+    },
+    {
+        id: "Q155",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A hospital's IT director evaluates cybersecurity requirements, the finance officer approves the budget, and the procurement manager negotiates with vendors. Who is the IT director acting as in the buying center?",
+        options: [
+            "Gatekeeper only",
+            "Influencer",
+            "Decider only",
+            "User only"
+        ],
+        correct: 1,
+        explanation: "The IT director influences specifications and evaluation criteria, so the role is an Influencer even if another person approves the purchase.",
+        reference: "Chapter: Business-to-Business Marketing & Buying Centers"
+    },
+    {
+        id: "Q156",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A fitness company separates customers into new parents, endurance athletes, and casual beginners, then creates a different message for each group. Which STP step is most visible?",
+        options: [
+            "Market segmentation followed by differentiated targeting",
+            "Undifferentiated mass marketing",
+            "Product elimination",
+            "Channel disintermediation"
+        ],
+        correct: 0,
+        explanation: "The company identifies distinct segments and develops tailored programs and messages, which is differentiated targeting.",
+        reference: "Chapter: Segmentation, Targeting & Positioning"
+    },
+    {
+        id: "Q157",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "An online retailer shows half of its visitors a free-shipping offer and the other half the normal shipping policy, while keeping all other conditions constant. What type of research is this?",
+        options: [
+            "Exploratory focus-group research",
+            "Descriptive survey research",
+            "Causal experimental research",
+            "Ethnographic observation"
+        ],
+        correct: 2,
+        explanation: "Randomly varying one factor while holding others constant to observe its effect on behavior is causal experimental research.",
+        reference: "Chapter: Marketing Research & Analytics"
+    },
+    {
+        id: "Q158",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "Sales of a new beverage are rising quickly, competitors are entering, and management is expanding distribution while building brand preference. Which PLC stage is most likely?",
+        options: [
+            "Introduction",
+            "Growth",
+            "Maturity",
+            "Decline"
+        ],
+        correct: 1,
+        explanation: "Rapid sales growth, new competitors, and expanded distribution are characteristic of the Growth stage.",
+        reference: "Chapter: Product Life Cycle & Innovation"
+    },
+    {
+        id: "Q159",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A pharmacy raises the price of a medically necessary product by 5%, but unit demand falls by only 1%. What should the manager infer?",
+        options: [
+            "Demand is relatively inelastic",
+            "Demand is perfectly elastic",
+            "The product has no perceived value",
+            "The market is in a price war"
+        ],
+        correct: 0,
+        explanation: "When quantity demanded changes by a smaller percentage than price, demand is relatively inelastic.",
+        reference: "Chapter: Pricing Strategies & Elasticity"
+    },
+    {
+        id: "Q160",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A brand's television ad, email campaign, store display, and social posts all use the same promise and visual identity. What principle is the brand applying?",
+        options: [
+            "Integrated Marketing Communications",
+            "Price skimming",
+            "Selective distribution",
+            "Market cannibalization"
+        ],
+        correct: 0,
+        explanation: "IMC coordinates communication tools so customers receive a consistent, complementary brand message across touchpoints.",
+        reference: "Chapter: Integrated Marketing Communications"
+    },
+    {
+        id: "Q161",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A company discovers that a product batch may be unsafe. Before the full investigation is complete, what is the most responsible communication response?",
+        options: [
+            "Delete all customer comments and say nothing",
+            "Acknowledge the concern, provide verified guidance, and update stakeholders as facts are confirmed",
+            "Blame a supplier publicly without evidence",
+            "Continue advertising the batch as normal"
+        ],
+        correct: 1,
+        explanation: "Ethical crisis communication is transparent and timely while separating verified facts from speculation and protecting customers.",
+        reference: "Chapter: Advertising, Public Relations & Ethics"
+    },
+    {
+        id: "Q162",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A campaign has many impressions and clicks but very few completed purchases. Which metric should the team examine first to locate the problem after the click?",
+        options: [
+            "Conversion rate",
+            "Reach only",
+            "Gross impressions only",
+            "Share of voice"
+        ],
+        correct: 0,
+        explanation: "Conversion rate shows the percentage of visitors who complete the desired action and can reveal landing-page or checkout friction.",
+        reference: "Chapter: Digital Marketing Metrics & Analytics"
+    },
+    {
+        id: "Q163",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A hotel guest reports a service failure. The manager apologizes, fixes the issue immediately, and follows up the next day. Which service-marketing response is this?",
+        options: [
+            "Service recovery",
+            "Channel conflict",
+            "Product line stretching",
+            "Predatory pricing"
+        ],
+        correct: 0,
+        explanation: "Service recovery is the process of responding to a failure and restoring customer trust and satisfaction.",
+        reference: "Chapter: Service Marketing & Customer Relationships"
+    },
+    {
+        id: "Q164",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A beverage company wants to call a drink '100% sustainable' even though only its packaging is recyclable. What should the marketer do?",
+        options: [
+            "Use the claim because positive wording improves recall",
+            "Use a precise, substantiated claim that does not mislead consumers",
+            "Hide the qualification in unreadable text",
+            "Ask influencers to make the claim instead"
+        ],
+        correct: 1,
+        explanation: "Marketing ethics requires truthful, supportable claims; vague environmental claims can mislead consumers.",
+        reference: "Chapter: Marketing Ethics & Social Responsibility"
+    },
+    {
+        id: "Q165",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A manufacturer sells directly online at a lower price than its authorized retailers. Retailers threaten to stop carrying the brand. What issue is most evident?",
+        options: [
+            "Channel conflict",
+            "Market penetration",
+            "Cognitive dissonance",
+            "Product positioning"
+        ],
+        correct: 0,
+        explanation: "The direct channel's pricing and sales are creating tension with intermediaries, which is vertical channel conflict.",
+        reference: "Chapter: Distribution & Marketing Channels"
+    },
+    {
+        id: "Q166",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "Before building a costly prototype, a company asks target customers to evaluate a written product concept and indicate purchase intent. Which NPD activity is this?",
+        options: [
+            "Concept testing",
+            "Commercialization",
+            "Harvesting",
+            "Channel elimination"
+        ],
+        correct: 0,
+        explanation: "Concept testing evaluates a product idea with representative customers before significant development and commercialization costs are incurred.",
+        reference: "Chapter: New Product Development & Innovation"
+    },
+    {
+        id: "Q167",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A retailer offers a two-week coupon to encourage customers to try a new brand, then stops the discount after the trial period. What is the primary role of this tactic?",
+        options: [
+            "Sales promotion that creates short-term purchase incentive",
+            "Public relations that changes the firm's reputation",
+            "Personal selling that requires a sales call",
+            "Market research that measures causation"
+        ],
+        correct: 0,
+        explanation: "Coupons are a sales-promotion tool designed to provide a temporary incentive for trial or purchase.",
+        reference: "Chapter: Advertising, Public Relations & Sales Promotion"
+    },
+    {
+        id: "Q168",
+        category: CMMS_CATEGORIES.SITUATIONAL,
+        question: "A customer discovers a product through a creator's livestream, reads community comments, and completes the purchase inside the social platform. What behavior is this?",
+        options: [
+            "Social commerce",
+            "Industrial buying",
+            "Trade loading",
+            "Undifferentiated marketing"
+        ],
+        correct: 0,
+        explanation: "Social commerce combines social discovery, community interaction, and transaction within or through a social platform.",
+        reference: "Chapter: Digital Marketing, Social Media & Social Commerce"
+    },
+
+    // -------------------------------------------------------------------------
+    // ADDITIONAL REVIEW QUESTIONS
+    // -------------------------------------------------------------------------
+    {
+        id: "Q169",
+        category: CMMS_CATEGORIES.PHILOSOPHIES,
+        question: "A firm rejects a profitable product idea because it would create serious environmental harm. This decision best reflects:",
+        options: [
+            "The societal marketing concept",
+            "A pure production orientation",
+            "The selling concept",
+            "Internal marketing only"
+        ],
+        correct: 0,
+        explanation: "The societal marketing concept balances customer wants, company objectives, and the long-term welfare of society.",
+        reference: "Chapter: Marketing Principles & Philosophies"
+    },
+    {
+        id: "Q170",
+        category: CMMS_CATEGORIES.VALUE_ORIENT,
+        question: "Which activity most directly supports relationship marketing?",
+        options: [
+            "Maximizing one-time sales regardless of future satisfaction",
+            "Using service history to personalize helpful follow-up and retain customers",
+            "Reducing product quality after the first purchase",
+            "Avoiding customer feedback to protect the brand"
+        ],
+        correct: 1,
+        explanation: "Relationship marketing focuses on ongoing value, trust, service, and retention rather than only a single transaction.",
+        reference: "Chapter: Customer Value & Relationship Marketing"
+    },
+    {
+        id: "Q171",
+        category: CMMS_CATEGORIES.STRATEGIC_PLAN,
+        question: "Which feature makes a Strategic Business Unit (SBU) useful for portfolio analysis?",
+        options: [
+            "It has its own market, competitors, and strategy that can be evaluated separately",
+            "It must sell exactly the same product as every other unit",
+            "It is always a nonprofit division",
+            "It cannot have a distinct manager or budget"
+        ],
+        correct: 0,
+        explanation: "An SBU is a distinct business with its own mission, competitors, and strategy, making separate portfolio evaluation possible.",
+        reference: "Chapter: Strategic Planning & Portfolio Models"
+    },
+    {
+        id: "Q172",
+        category: CMMS_CATEGORIES.MARKETING_PLAN,
+        question: "Which objective is written most effectively for a marketing plan?",
+        options: [
+            "Improve social media sometime soon",
+            "Become more popular than competitors",
+            "Increase qualified website leads by 15% in the next quarter",
+            "Sell as much as possible"
+        ],
+        correct: 2,
+        explanation: "A strong objective is specific and measurable, with a defined outcome and time period.",
+        reference: "Chapter: The Marketing Plan & Competitive Advantage"
+    },
+    {
+        id: "Q173",
+        category: CMMS_CATEGORIES.CONSUMER_BEHAVIOR,
+        question: "A shopper notices only advertisements that support a brand they already prefer and ignores competing claims. This is an example of:",
+        options: [
+            "Selective perception",
+            "Derived demand",
+            "Perishability",
+            "Market penetration"
+        ],
+        correct: 0,
+        explanation: "Selective perception causes consumers to notice, interpret, or remember information in ways consistent with existing beliefs.",
+        reference: "Chapter: Consumer Decision-Making & Psychology"
+    },
+    {
+        id: "Q174",
+        category: CMMS_CATEGORIES.B2B_MARKETING,
+        question: "Demand for commercial packaging rises because consumers are buying more of the packaged product. This is called:",
+        options: [
+            "Derived demand",
+            "Impulse demand",
+            "Negative demand",
+            "Seasonal markdown"
+        ],
+        correct: 0,
+        explanation: "B2B demand is derived when it results from demand for another product or service farther down the value chain.",
+        reference: "Chapter: Business-to-Business Marketing"
+    },
+    {
+        id: "Q175",
+        category: CMMS_CATEGORIES.STP,
+        question: "A positioning statement should primarily communicate:",
+        options: [
+            "How the brand should be perceived relative to alternatives by a chosen target market",
+            "Every internal task required by the sales department",
+            "A list of all competitors' private costs",
+            "The company's tax filing schedule"
+        ],
+        correct: 0,
+        explanation: "Positioning defines the intended place of the brand in the target customer's mind relative to competing offerings.",
+        reference: "Chapter: Segmentation, Targeting & Positioning"
+    },
+    {
+        id: "Q176",
+        category: CMMS_CATEGORIES.MARKET_RESEARCH,
+        question: "A researcher gives every member of the target population a known chance of being selected. Which sampling approach is being used?",
+        options: [
+            "Probability sampling",
+            "Convenience sampling",
+            "Judgment-only sampling",
+            "Snowball sampling without a frame"
+        ],
+        correct: 0,
+        explanation: "Probability sampling uses a selection procedure in which population members have a known chance of inclusion.",
+        reference: "Chapter: Marketing Research & Analytics"
+    },
+    {
+        id: "Q177",
+        category: CMMS_CATEGORIES.PRODUCT_PLC,
+        question: "A trusted toothpaste brand launches a new whitening product under the same brand name. This is a:",
+        options: [
+            "Brand extension",
+            "Private-label markdown",
+            "Product deletion",
+            "Geographic pricing zone"
+        ],
+        correct: 0,
+        explanation: "A brand extension uses an existing brand name to introduce a product in a new category or form.",
+        reference: "Chapter: Product Concepts, Branding & Innovation"
+    },
+    {
+        id: "Q178",
+        category: CMMS_CATEGORIES.PRICING,
+        question: "A product sells for $80 and has a variable cost of $50. What is the contribution margin per unit?",
+        options: [
+            "$20",
+            "$30",
+            "$50",
+            "$130"
+        ],
+        correct: 1,
+        explanation: "Contribution margin per unit equals selling price minus variable cost: $80 - $50 = $30.",
+        reference: "Chapter: Pricing Strategies & Key Calculations"
+    },
+    {
+        id: "Q179",
+        category: CMMS_CATEGORIES.MARCOM_IMC,
+        question: "A campaign reaches 40% of a target audience with an average frequency of 3 exposures. Its gross rating points (GRPs) are:",
+        options: [
+            "12",
+            "40",
+            "120",
+            "300"
+        ],
+        correct: 2,
+        explanation: "GRPs equal reach percentage multiplied by average frequency: 40 × 3 = 120.",
+        reference: "Chapter: Integrated Marketing Communications & Media Planning"
+    },
+    {
+        id: "Q180",
+        category: CMMS_CATEGORIES.ADV_PR_PROMO,
+        question: "An unsold airline seat cannot be stored and sold tomorrow after the flight departs. Which service characteristic does this illustrate?",
+        options: [
+            "Perishability",
+            "Tangibility",
+            "Standardization",
+            "Ownership transfer"
+        ],
+        correct: 0,
+        explanation: "Service capacity is perishable because unused capacity cannot generally be inventoried for later sale.",
+        reference: "Chapter: Service Marketing"
+    },
+    {
+        id: "Q181",
+        category: CMMS_CATEGORIES.ADV_PR_PROMO,
+        question: "A nonprofit asks supporters to donate to a campaign that funds clean-water wells. The marketing exchange is primarily designed to:",
+        options: [
+            "Advance a social cause and secure voluntary support",
+            "Maximize shareholder dividends",
+            "Create a reseller discount",
+            "Increase manufacturing capacity only"
+        ],
+        correct: 0,
+        explanation: "Nonprofit marketing applies marketing principles to attract resources and support for a mission rather than distributing profit to owners.",
+        reference: "Chapter: Nonprofit Marketing & Social Responsibility"
+    },
+    {
+        id: "Q182",
+        category: CMMS_CATEGORIES.DIGITAL_SOCIAL,
+        question: "A landing page receives 5,000 visitors and produces 250 completed sign-ups. What is the conversion rate?",
+        options: [
+            "0.5%",
+            "2.5%",
+            "5.0%",
+            "20.0%"
+        ],
+        correct: 2,
+        explanation: "Conversion rate = completed sign-ups ÷ visitors × 100 = 250 ÷ 5,000 × 100 = 5%.",
+        reference: "Chapter: Digital Marketing Metrics"
+    },
+    {
+        id: "Q183",
+        category: CMMS_CATEGORIES.TERMS_CALCS,
+        question: "A customer relationship management (CRM) system is primarily used to:",
+        options: [
+            "Organize customer information and interactions to improve relationships and decisions",
+            "Replace every employee who interacts with customers",
+            "Set government tax rates",
+            "Guarantee every customer will buy again"
+        ],
+        correct: 0,
+        explanation: "CRM systems collect and organize customer data and interactions to support service, retention, personalization, and analysis.",
+        reference: "Chapter: Key Terms & Customer Relationship Management"
+    },
+    {
+        id: "Q184",
+        category: CMMS_CATEGORIES.TERMS_CALCS,
+        question: "A company sells 12,000 units in a market that sells 60,000 units in total. Its unit market share is:",
+        options: [
+            "5%",
+            "12%",
+            "20%",
+            "50%"
+        ],
+        correct: 2,
+        explanation: "Market share = company sales ÷ total market sales × 100 = 12,000 ÷ 60,000 × 100 = 20%.",
+        reference: "Chapter: Key Terms & Marketing Calculations"
+    },
+    {
+        id: "Q185",
+        category: CMMS_CATEGORIES.PHILOSOPHIES,
+        question: "A marketer discovers that a product review was written by a paid employee but presented as an independent customer opinion. The ethical concern is primarily:",
+        options: [
+            "Lack of disclosure and deceptive communication",
+            "Excessive market segmentation",
+            "High service inseparability",
+            "A normal quantity discount"
+        ],
+        correct: 0,
+        explanation: "Paid endorsements and material relationships should be disclosed so audiences can evaluate the message fairly.",
+        reference: "Chapter: Marketing Ethics & Social Responsibility"
+    },
+    {
+        id: "Q186",
+        category: CMMS_CATEGORIES.VALUE_ORIENT,
+        question: "Why can improving customer retention be financially attractive?",
+        options: [
+            "Existing customers may require less acquisition cost and can create repeat revenue",
+            "Retained customers never need service",
+            "Retention eliminates all competition",
+            "Repeat buyers are legally required to purchase"
+        ],
+        correct: 0,
+        explanation: "Retention can lower acquisition pressure and increase repeat purchases, referrals, and customer lifetime value, although it still requires good service.",
+        reference: "Chapter: Customer Value & Relationship Marketing"
+    },
+    {
+        id: "Q187",
+        category: CMMS_CATEGORIES.PRICING,
+        question: "A bottled-water brand wants its product available in as many suitable outlets as possible. Which distribution intensity is the best fit?",
+        options: [
+            "Intensive distribution",
+            "Exclusive distribution",
+            "Single-account distribution",
+            "No-intermediary distribution"
+        ],
+        correct: 0,
+        explanation: "Convenience products such as bottled water commonly use intensive distribution to maximize availability.",
+        reference: "Chapter: Distribution, Retailing & Marketing Channels"
+    },
+    {
+        id: "Q188",
+        category: CMMS_CATEGORIES.PRICING,
+        question: "Pricing a product at $9.99 rather than $10.00 is an example of:",
+        options: [
+            "Odd-even or psychological pricing",
+            "Cost-plus pricing only",
+            "Predatory pricing",
+            "Transfer pricing"
+        ],
+        correct: 0,
+        explanation: "Odd-even pricing uses prices such as $9.99 to influence price perception and make the offer appear lower.",
+        reference: "Chapter: Pricing Tactics & Key Terms"
     }
 ];
 

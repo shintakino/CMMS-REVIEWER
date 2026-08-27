@@ -22,7 +22,7 @@ const STATE = {
     history: [],
     missedQuestionIds: new Set(),
     bookmarkedIds: new Set(),
-    streakCount: 1,
+    streakCount: 0,
     lastDailyDate: null,
     flashcardIndex: 0,
     user: null,
@@ -31,13 +31,7 @@ const STATE = {
 };
 
 // Storage Keys
-const STORAGE_KEY = 'CMMS_KATE_PREP_DATA_V1';
-const AUTH_STORAGE_KEY = 'CMMS_KATE_PREP_AUTH_V1';
-const SYNC_QUEUE_KEY = 'CMMS_KATE_PREP_SYNC_QUEUE_V1';
-
-function userStorageKey() {
-    return STATE.user ? `${STORAGE_KEY}_${STATE.user.userName}` : STORAGE_KEY;
-}
+const SESSION_STORAGE_KEY = 'CMMS_KATE_PREP_AUTH_V1';
 
 function getAuthHeaders() {
     return STATE.user?.token ? { 'Authorization': `Bearer ${STATE.user.token}` } : {};
@@ -123,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function restoreSession() {
     try {
-        const session = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+        const session = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY));
         if (session?.token && session?.userName) {
             STATE.user = session;
             return true;
@@ -133,7 +127,6 @@ function restoreSession() {
 }
 
 function startAuthenticatedSession() {
-    loadStateFromStorage();
     checkDailyStreak();
     updateAccountUI();
     updateDashboardUI();
@@ -165,7 +158,7 @@ function resetPersistentState() {
     STATE.history = [];
     STATE.missedQuestionIds = new Set();
     STATE.bookmarkedIds = new Set();
-    STATE.streakCount = 1;
+    STATE.streakCount = 0;
     STATE.lastDailyDate = null;
 }
 
@@ -177,7 +170,7 @@ async function initDatabaseSync() {
     try {
         const res = await fetch('/api/progress', { headers: getAuthHeaders() });
         if (res.status === 401) {
-            localStorage.removeItem(AUTH_STORAGE_KEY);
+            sessionStorage.removeItem(SESSION_STORAGE_KEY);
             STATE.user = null;
             resetPersistentState();
             updateAccountUI();
@@ -194,184 +187,104 @@ async function initDatabaseSync() {
                 }
                 if (statusText) statusText.textContent = "PostgreSQL Online";
 
-                // Merge DB state with local storage state
+                // The database is the single source of truth for user progress.
                 const dbProg = data.progress;
                 if (dbProg) {
-                    if (dbProg.streakCount > STATE.streakCount) STATE.streakCount = dbProg.streakCount;
-                    if (dbProg.lastDailyDate) STATE.lastDailyDate = dbProg.lastDailyDate;
-                    if (Array.isArray(dbProg.missedQuestionIds)) dbProg.missedQuestionIds.forEach(id => STATE.missedQuestionIds.add(id));
-                    if (Array.isArray(dbProg.bookmarkedQuestionIds)) dbProg.bookmarkedQuestionIds.forEach(id => STATE.bookmarkedIds.add(id));
+                    STATE.streakCount = Math.max(0, Number(dbProg.streakCount) || 0);
+                    STATE.lastDailyDate = dbProg.lastDailyDate || null;
+                    STATE.missedQuestionIds = new Set(Array.isArray(dbProg.missedQuestionIds) ? dbProg.missedQuestionIds : []);
+                    STATE.bookmarkedIds = new Set(Array.isArray(dbProg.bookmarkedQuestionIds) ? dbProg.bookmarkedQuestionIds : []);
                 }
 
                 await loadHistoryFromDb();
-                await flushSyncQueue();
             } else {
                 throw new Error("No database profile returned");
             }
         } else {
-            throw new Error("API route offline");
+            throw new Error("Online database is unavailable");
         }
     } catch (e) {
-        console.warn("PostgreSQL connection offline. App running in offline LocalStorage mode.", e);
+        console.error("PostgreSQL connection unavailable. Progress cannot be saved until the connection returns.", e);
         STATE.isDbConnected = false;
         if (statusChip) {
             statusChip.className = "db-status-chip disconnected";
-            statusChip.title = "Running locally using LocalStorage fallback";
+            statusChip.title = "PostgreSQL is unavailable; progress is not being stored locally";
         }
-        if (statusText) statusText.textContent = "Local Mode";
+        if (statusText) statusText.textContent = "Database Offline";
     }
 
-    // Refresh display values after sync
-    const streakEl = document.getElementById('kate-streak-val');
-    if (streakEl) streakEl.textContent = STATE.streakCount;
+    // Re-evaluate the streak after merging remote progress.
+    checkDailyStreak();
     updateDashboardUI();
 }
 
-async function pushProgressToDb() {
-    queueSyncOperation('progress', {
+function progressPayload() {
+    return {
         streakCount: STATE.streakCount,
         lastDailyDate: STATE.lastDailyDate,
         missedQuestionIds: Array.from(STATE.missedQuestionIds),
         bookmarkedQuestionIds: Array.from(STATE.bookmarkedIds)
-    });
-    return flushSyncQueue();
+    };
 }
 
-function syncQueueKey() { return STATE.user ? `${SYNC_QUEUE_KEY}_${STATE.user.userName}` : SYNC_QUEUE_KEY; }
-
-// Keep offline syncing compatible with HTTP/local environments and older browsers.
+// Keep client-generated IDs compatible with HTTP/local environments and older browsers.
 function createClientId() {
     return globalThis.crypto && typeof globalThis.crypto.randomUUID === "function"
         ? globalThis.crypto.randomUUID()
         : String(Date.now()) + "-" + Math.random().toString(16).slice(2) + "-" + Math.random().toString(16).slice(2);
 }
 
-function getSyncQueue() {
-    try { return JSON.parse(localStorage.getItem(syncQueueKey()) || '[]'); }
-    catch { return []; }
+async function saveProgressToDb() {
+    if (!STATE.user?.token) return;
+    const response = await fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(progressPayload())
+    });
+    if (!response.ok) throw new Error(`Progress save failed (${response.status})`);
 }
 
-function queueSyncOperation(type, payload) {
-    if (!STATE.user) return;
-    const queue = getSyncQueue();
-    // Progress is a snapshot: retaining only its latest form avoids stale overwrites.
-    if (type === 'progress') {
-        const previous = queue.findIndex(item => item.type === 'progress');
-        if (previous >= 0) queue.splice(previous, 1);
+async function saveProgress() {
+    try {
+        await saveProgressToDb();
+    } catch (error) {
+        console.error('Progress was not saved to PostgreSQL.', error);
+        const statusText = document.getElementById('db-status-text');
+        if (statusText) statusText.textContent = 'Save failed';
     }
-    queue.push({ id: createClientId(), type, payload, queuedAt: new Date().toISOString() });
-    localStorage.setItem(syncQueueKey(), JSON.stringify(queue));
-}
-
-async function flushSyncQueue() {
-    if (!STATE.isDbConnected || !STATE.user?.token || !navigator.onLine) return;
-    const queue = getSyncQueue();
-    const remaining = [];
-    for (const item of queue) {
-        try {
-            const endpoint = item.type === 'result' ? '/api/results' : '/api/progress';
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-                body: JSON.stringify(item.payload)
-            });
-            if (!response.ok) throw new Error(`Sync request failed (${response.status})`);
-        } catch (error) {
-            remaining.push(item);
-            console.warn('Sync is queued until the connection is available.', error);
-        }
-    }
-    localStorage.setItem(syncQueueKey(), JSON.stringify(remaining));
 }
 
 async function loadHistoryFromDb() {
     if (!STATE.isDbConnected) return;
-    try {
-        const res = await fetch('/api/results', { headers: getAuthHeaders() });
-        if (res.ok) {
-            const data = await res.json();
-            if (data.success && Array.isArray(data.history)) {
-                // Merge history (remove duplicates based on date)
-                const localIds = new Set(STATE.history.map(h => h.clientSyncId).filter(Boolean));
-                const localDates = new Set(STATE.history.map(h => h.date));
-                data.history.forEach(h => {
-                    const completedDate = h.completedAt || h.date;
-                    if ((!h.clientSyncId || !localIds.has(h.clientSyncId)) && !localDates.has(completedDate)) {
-                        STATE.history.push({
-                            date: completedDate,
-                            clientSyncId: h.clientSyncId,
-                            mode: h.mode,
-                            total: h.totalQuestions || h.total,
-                            correct: h.correctCount || h.correct,
-                            scorePercent: h.scorePercent,
-                            passed: h.passed,
-                            categoryBreakdown: h.categoryBreakdown
-                        });
-                    }
-                });
-                // Sort history descending by date
-                STATE.history.sort((a, b) => new Date(b.date) - new Date(a.date));
-            }
-        }
-    } catch (e) {
-        console.error("Failed to load history from database", e);
-    }
-}
-
-// Load persistent data
-function loadStateFromStorage() {
-    try {
-        const raw = localStorage.getItem(userStorageKey());
-        if (raw) {
-            const data = JSON.parse(raw);
-            STATE.history = data.history || [];
-            STATE.missedQuestionIds = new Set(data.missedQuestionIds || []);
-            STATE.bookmarkedIds = new Set(data.bookmarkedIds || []);
-            STATE.streakCount = data.streakCount || 1;
-            STATE.lastDailyDate = data.lastDailyDate || null;
-            if (data.theme) {
-                document.documentElement.setAttribute('data-theme', data.theme);
-            }
-        }
-    } catch (e) {
-        console.error('Failed to load state from localStorage', e);
-    }
-}
-
-// Save state to localStorage & PostgreSQL
-function saveStateToStorage() {
-    try {
-        const payload = {
-            history: STATE.history,
-            missedQuestionIds: Array.from(STATE.missedQuestionIds),
-            bookmarkedIds: Array.from(STATE.bookmarkedIds),
-            streakCount: STATE.streakCount,
-            lastDailyDate: STATE.lastDailyDate,
-            theme: document.documentElement.getAttribute('data-theme') || 'light'
-        };
-        localStorage.setItem(userStorageKey(), JSON.stringify(payload));
-        pushProgressToDb();
-    } catch (e) {
-        console.error('Failed to save state to localStorage', e);
-    }
+    const res = await fetch('/api/results', { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error(`History load failed (${res.status})`);
+    const data = await res.json();
+    if (!data.success || !Array.isArray(data.history)) throw new Error('History response was invalid');
+    STATE.history = data.history.map(h => ({
+        date: h.completedAt || h.date,
+        clientSyncId: h.clientSyncId,
+        mode: h.mode,
+        total: h.totalQuestions ?? h.total,
+        correct: h.correctCount ?? h.correct,
+        scorePercent: h.scorePercent,
+        passed: h.passed,
+        categoryBreakdown: h.categoryBreakdown
+    }));
 }
 
 // Check Daily Streak
 function checkDailyStreak() {
-    const today = new Date().toISOString().split('T')[0];
-    if (STATE.lastDailyDate) {
-        const lastDate = new Date(STATE.lastDailyDate);
-        const currDate = new Date(today);
-        const diffDays = Math.round((currDate - lastDate) / (1000 * 60 * 60 * 24));
-        if (diffDays === 1) {
-            // Consecutive day
-        } else if (diffDays > 1) {
-            // Streak broken
-            STATE.streakCount = 1;
-        }
-    }
+    const activeCount = CMMSStreak.getActiveStreakCount(STATE.streakCount, STATE.lastDailyDate);
+    if (STATE.lastDailyDate && activeCount === 0) STATE.streakCount = 0;
     const streakEl = document.getElementById('kate-streak-val');
     if (streakEl) streakEl.textContent = STATE.streakCount;
+}
+
+function hasDailyCompletionToday(today) {
+    return STATE.history.some(attempt => {
+        if (attempt.mode !== 'daily' || !attempt.date) return false;
+        return CMMSStreak.getLocalDateKey(new Date(attempt.date)) === today;
+    });
 }
 
 // Event Listeners setup
@@ -403,7 +316,7 @@ function setupEventListeners() {
             const current = document.documentElement.getAttribute('data-theme');
             const next = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
-            saveStateToStorage();
+            // Theme preference is intentionally session-only; user progress lives in PostgreSQL.
         });
     }
 
@@ -421,10 +334,6 @@ function setupEventListeners() {
     const exportBtn = document.getElementById('btn-export-data');
     if (exportBtn) {
         exportBtn.addEventListener('click', exportUserData);
-    }
-    const importInput = document.getElementById('import-file-input');
-    if (importInput) {
-        importInput.addEventListener('change', importUserData);
     }
 }
 
@@ -456,7 +365,7 @@ async function submitAuthentication(event) {
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.error || 'Unable to sign in.');
         STATE.user = { userName: data.user.userName, token: data.token };
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(STATE.user));
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(STATE.user));
         resetPersistentState();
         hideAuthOverlay();
         startAuthenticatedSession();
@@ -468,8 +377,8 @@ async function submitAuthentication(event) {
 }
 
 function logout() {
-    if (!confirm(`Sign out of ${STATE.user.userName} on this device? Your offline changes have been kept locally.`)) return;
-    localStorage.removeItem(AUTH_STORAGE_KEY);
+    if (!confirm(`Sign out of ${STATE.user.userName} on this device? Progress remains available in the online database.`)) return;
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
     STATE.user = null;
     STATE.isDbConnected = false;
     resetPersistentState();
@@ -805,7 +714,7 @@ function selectAnswer(qId, optIdx) {
             SoundFX.playWrong();
             STATE.missedQuestionIds.add(qId);
         }
-        saveStateToStorage();
+        saveProgress();
     }
 
     renderCurrentQuestion();
@@ -821,7 +730,7 @@ function toggleBookmarkCurrent() {
     } else {
         STATE.bookmarkedIds.add(q.id);
     }
-    saveStateToStorage();
+    saveProgress();
     renderCurrentQuestion();
 }
 
@@ -926,21 +835,24 @@ async function submitQuiz() {
         scorePercent,
         passed
     };
+
+    const today = CMMSStreak.getLocalDateKey();
+    const dailyAlreadyCompleted = STATE.quizMode === 'daily' && hasDailyCompletionToday(today);
     STATE.history.unshift(attemptRecord);
 
-    // If daily challenge completed, increment streak
+    // A daily challenge counts once per local calendar day.
     if (STATE.quizMode === 'daily') {
-        const today = new Date().toISOString().split('T')[0];
-        if (STATE.lastDailyDate !== today) {
-            STATE.streakCount++;
-            STATE.lastDailyDate = today;
-        }
+        // Ignore a legacy seeded date when history shows that today's challenge
+        // has not actually been completed yet.
+        const lastDailyDate = !dailyAlreadyCompleted && STATE.lastDailyDate === today
+            ? null
+            : STATE.lastDailyDate;
+        const streak = CMMSStreak.recordDailyCompletion(STATE.streakCount, lastDailyDate, today);
+        STATE.streakCount = streak.streakCount;
+        STATE.lastDailyDate = streak.lastDailyDate;
     }
 
-    saveStateToStorage();
-
-    // This remains in local storage first, then is delivered when online.
-    queueSyncOperation('result', {
+    const resultPayload = {
         clientSyncId: attemptRecord.clientSyncId,
         mode: STATE.quizMode,
         totalQuestions: total,
@@ -948,8 +860,19 @@ async function submitQuiz() {
         scorePercent,
         passed,
         categoryBreakdown: categoryStats
-    });
-    flushSyncQueue();
+    };
+    try {
+        await saveProgressToDb();
+        const response = await fetch('/api/results', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+            body: JSON.stringify(resultPayload)
+        });
+        if (!response.ok) throw new Error(`Result save failed (${response.status})`);
+    } catch (error) {
+        console.error('Exam result was not saved to PostgreSQL.', error);
+        alert('The exam is complete, but the online database could not save it. Please reconnect and try again.');
+    }
 
     // Display Results View
     document.getElementById('quiz-active-screen').style.display = 'none';
@@ -1197,27 +1120,4 @@ function exportUserData() {
     a.download = `KATE_CMMS_PREP_BACKUP_${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
-}
-
-// Import User Data
-function importUserData(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-        try {
-            const data = JSON.parse(event.target.result);
-            if (data.history) STATE.history = data.history;
-            if (data.missedQuestionIds) STATE.missedQuestionIds = new Set(data.missedQuestionIds);
-            if (data.bookmarkedIds) STATE.bookmarkedIds = new Set(data.bookmarkedIds);
-            if (data.streakCount) STATE.streakCount = data.streakCount;
-            if (data.lastDailyDate) STATE.lastDailyDate = data.lastDailyDate;
-            saveStateToStorage();
-            updateDashboardUI();
-            alert("Progress imported successfully! Welcome back, Kate!");
-        } catch (err) {
-            alert("Invalid backup JSON file.");
-        }
-    };
-    reader.readAsText(file);
 }

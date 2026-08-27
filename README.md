@@ -14,8 +14,8 @@ Now updated with **PostgreSQL + Drizzle ORM** backend persistence, fully compati
 
 ### 2. 🗄️ Hybrid Database Persistence (PostgreSQL Sync + Local Fallback)
 - **Vercel / Serverless Ready**: Connects directly to a remote PostgreSQL database using **Drizzle ORM** with **SSL validation** and **PgBouncer connection pooler compatibility**.
-- **Graceful Offline Mode**: If the database is offline or firewall-blocked, the app automatically runs in local offline mode using `localStorage` and local assets. A status chip in the top navbar instantly indicates whether Kate is in `🟢 PostgreSQL Online` or `🟡 Local Mode`.
-- **Progress Syncing**: Synergizes Kate's daily streaks, bookmarked questions, and wrong answers between PostgreSQL and local browser storage.
+- **Online PostgreSQL Persistence**: Kate's daily streaks, bookmarked questions, wrong answers, and exam history are loaded from and saved directly to PostgreSQL.
+- **Database Status**: A status chip in the top navbar indicates whether the online database is connected. Progress is never silently stored in browser storage.
 
 ### 3. 🎯 Rich Exam & Study Modes
 - 📅 **Daily CMMS Challenge (25 Questions)**: Daily randomized challenge with a streak tracker (`🔥`).
@@ -41,7 +41,7 @@ Now updated with **PostgreSQL + Drizzle ORM** backend persistence, fully compati
    npm run db:push
    ```
 3. **Seed the Question Bank**:
-   Load all 148+ comprehensive questions into the database:
+   Load all 188 comprehensive questions, including the situational scenario set, into the database:
    ```bash
    npm run db:seed
    ```

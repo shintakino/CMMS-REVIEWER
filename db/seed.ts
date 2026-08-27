@@ -36,8 +36,8 @@ async function seedDatabase() {
     console.log("👤 Ensuring Kate's user progress profile exists...");
     await db.insert(userProgress).values({
       userName: 'Kate',
-      streakCount: 1,
-      lastDailyDate: new Date().toISOString().split('T')[0],
+      streakCount: 0,
+      lastDailyDate: null,
       missedQuestionIds: [],
       bookmarkedQuestionIds: [],
       readinessScore: 88
